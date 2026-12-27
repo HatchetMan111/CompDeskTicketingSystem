@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16-alpine
@@ -52,7 +52,7 @@ jobs:
       - run: npm audit --omit=dev
 
   setup-e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16-alpine
@@ -93,7 +93,7 @@ jobs:
           if-no-files-found: ignore
 
   backup-restore:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16-alpine
@@ -144,7 +144,7 @@ jobs:
           npm run backup:rehearse -- "$backup_dir"
 
   docker:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       COMPDESK_VERSION: ci
       POSTGRES_DB: compdesk_ci
