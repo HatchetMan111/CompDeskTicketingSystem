@@ -13,14 +13,14 @@ export const createTicketSchema = z.object({
     idempotencyKey: z.string().uuid().optional(),
     queueId: z.string().uuid(),
     categoryId: z.string().uuid().optional(),
-    values: z.record(z.unknown()).optional(),
+    values: z.record(z.string(), z.unknown()).optional(),
     // Compatibility fields for existing API clients. The server maps them into the resolved template.
     title: z.string().max(200).optional(),
     description: z.string().max(10000).optional(),
     priority: z.nativeEnum(Priority).optional(),
     severity: z.nativeEnum(Severity).optional(),
     tagIds: z.array(z.string().uuid()).max(100).optional(),
-    formData: z.record(z.unknown()).optional(),
+    formData: z.record(z.string(), z.unknown()).optional(),
     attachments: z.array(uploadedFileSchema).max(5).optional(),
 }).strict();
 
@@ -54,6 +54,12 @@ export const createQueueSchema = z.object({
 });
 
 export const updateQueueSchema = createQueueSchema.partial().extend({
+    // Zod 4 wendet nach .partial() weiterhin Defaults an – für PATCH gezielt
+    // auf reine Optional-Felder überschreiben, damit nur gesendete Felder im
+    // Ergebnis landen (sonst würde z. B. isPublic=false mitgeschickt).
+    isPublic: z.boolean().optional(),
+    isActive: z.boolean().optional(),
+    autoAssign: z.boolean().optional(),
     id: z.string().uuid(),
     administratorIds: z.array(z.string().uuid()).max(100).optional(),
 }).refine(
